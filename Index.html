@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishna's Library App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            background-color: #121212;
+            display: block;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            background-color: #121212;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* 1. SPLASH SCREEN STYLES */
+        #splash-screen {
+            background-color: #000000;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .splash-logo-container {
+            text-align: center;
+        }
+
+        .rotating-logo {
+            width: 150px;
+            height: 150px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 6px double #000000;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+            animation: spin3D 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            transform-style: preserve-3d;
+            margin: 0 auto;
+        }
+
+        .logo-text-r {
+            color: #000000;
+            font-size: 70px;
+            font-weight: 900;
+            line-height: 50px;
+            font-family: 'Times New Roman', serif;
+            margin-right: 15px;
+        }
+
+        .logo-text-k {
+            color: #000000;
+            font-size: 70px;
+            font-weight: 900;
+            line-height: 60px;
+            font-family: 'Times New Roman', serif;
+            margin-left: -5px;
+            margin-top: -20px;
+        }
+
+        .logo-text-s {
+            color: #000000;
+            font-size: 70px;
+            font-weight: 800;
+            line-height: 35px;
+            font-family: 'Times New Roman', serif;
+            margin-top: -10px;
+        }
+
+        @keyframes spin3D {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .splash-title {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        .loading-bar {
+            width: 120px;
+            height: 4px;
+            background-color: #222;
+            border-radius: 2px;
+            margin: 20px auto 0;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            width: 40%;
+            height: 100%;
+            background-color: #ffffff;
+            border-radius: 2px;
+            animation: loadingMove 1.5s infinite ease-in-out;
+        }
+
+        @keyframes loadingMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(250%); }
+        }
+
+        /* COMMON APP HEADER */
+        .app-header {
+            background-color: #000000;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #222;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mini-logo {
+            background-color: #ffffff;
+            color: #000000;
+            font-weight: bold;
+            font-size: 11px;
+            font-family: 'Times New Roman', serif;
+            border: 1px solid #000;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .header-icon {
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* 2. HOME SCREEN STYLES */
+        .scroll-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #1e1e1e 0%, #0a0a0a 100%);
+            border: 1px solid #333;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .welcome-card h2 {
+            font-size: 22px;
+            margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .welcome-card p {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 12px 16px 12px 40px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #ffffff;
+            box-shadow: 0 0 8px rgba(255,255,255,0.1);
+        }
+
+        .search-icon-placeholder {
+            position: absolute;
+            left: 14px;
+            top: 13px;
+            color: #888;
+            font-size: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffffff;
+            border-left: 4px solid #ffffff;
+            padding-left: 8px;
+        }
+
+        /* Horizontal Book Row */
+        .book-row {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            scrollbar-width: none;
+        }
+
+        .book-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .book-item {
+            min-width: 110px;
+            max-width: 110px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .book-item:active {
+            transform: scale(0.96);
+        }
+
+        .book-thumbnail {
+            width: 110px;
+            height: 150px;
+            background-color: #1f1f1f;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .book-thumbnail::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: rgba(255,255,255,0.15);
+            z-index: 2;
+        }
+
+        .thumb-badge {
+            font-size: 14px;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            background: #fff;
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .thumb-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            padding: 0 4px;
+            color: #fff;
+        }
+
+        .book-label {
+            font-size: 12px;
+            color: #bbb;
+            margin-top: 6px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+
+        /* 3. CHAPTER LIST SCREEN STYLES */
+        .back-btn {
+            font-size: 22px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .book-info-banner {
+            display: flex;
+            gap: 16px;
+            background-color: #1a1a1a;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .banner-cover {
+            width: 80px;
+            height: 110px;
+            background-color: #000;
+            border: 1px solid #444;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .banner-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .banner-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .banner-subtitle {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chapter-card {
+            background-color: #1e1e1e;
+            border: 1px solid #2d2d2d;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chapter-card:active {
+            background-color: #2a2a2a;
+        }
+
+        .chapter-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .chapter-num {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #888;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .chapter-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .read-icon {
+            width: 32px;
+            height: 32px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #000000;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* 4. PDF READER SCREEN STYLES */
+        .pdf-viewer-container {
+            flex: 1;
+            overflow-y: auto;
+            background-color: #2b2b2b;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .pdf-page-mock {
+            width: 100%;
+            max-width: 500px;
+            background-color: #ffffff;
+            color: #000000;
+            min-height: 550px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border-radius: 4px;
+            padding: 35px 25px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .pdf-page-num {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .pdf-chapter-title {
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 2px solid #000;
+            padding-bottom: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .pdf-content-paragraph {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .pdf-formula-box {
+            background-color: #f5f5f5;
+            border-left: 4px solid #000000;
+            padding: 12px;
+            margin: 15px 0;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-weight: bold;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        /* 5. ADMIN PANEL STYLES */
+        .admin-textarea {
+            width: 100%;
+            height: 70vh;
+            background-color: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 8px;
+            font-size: 13px;
+            resize: none;
+            outline: none;
+        }
+
+        .admin-btn {
+            background-color: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            text-transform: uppercase;
+        }
+
+        /* BOTTOM NAVIGATION BAR */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #000000;
+            border-top: 1px solid #222;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 500;
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #888;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .nav-tab.active {
+            color: #ffffff;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <div id="splash-screen" class="screen active">
+            <div class="splash-logo-container">
+                <div class="rotating-logo">
+                    <div style="display: flex; align-items: center; justify-content: center;">
+                        <span class="logo-text-r">R</span>
+                        <span class="logo-text-k">K</span>
+                    </div>
+                    <span class="logo-text-s">S</span>
+                </div>
+                <div class="splash-title">Krishna's Library</div>
+                <div class="loading-bar">
+                    <div class="loading-progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="home-screen" class="screen">
+            <div class="app-header">
+                <div class="header-left">
+                    <div class="mini-logo">RSK</div>
+                    <div class="header-title">Krishna's E-Library</div>
+                </div>
+                <div class="header-icon" onclick="openAdminPanel()">⚙️</div>
+            </div>
+
+            <div class="scroll-content">
+                <div class="welcome-card">
+                    <h2>Hello Friends!</h2>
+                    <p>Let's boost your preparation and ace the examinations.</p>
+                </div>
+
+                <div class="search-container">
+                    <span class="search-icon-placeholder">🔍</span>
+                    <input type="text" class="search-input" placeholder="Search the name of book...">
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">Mathematics</div>
+                </div>
+                <div class="book-row">
+                    <div class="book-item" onclick="openBook('M1')">
+                        <div class="book-thumbnail">
+                            <div class="thumb-badge">RSK</div>
+                            <div class="thumb-title">MATHS<br>CLASS 10</div>
+                        </div>
+                        <div class="book-label">NCERT Full Book</div>
+                    </div>
+                    <div class="book-item" onclick="openBook('MF')">
+                        <div class="book-thumbnail" style="background: linear-gradient(135deg, #2b1f1f, #111);">
+                            <div class="thumb-badge">RSK</div>
+                            <div class="thumb-title">MATHS<br>TRICKS</div>
+                        </div>
+                        <div class="book-label">Formula Book</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">Science</div>
+                </div>
+                <div class="book-row">
+                    <div class="book-item" onclick="openBook('S1')">
+                        <div class="book-thumbnail">
+                            <div class="thumb-badge">RSK</div>
+                            <div class="thumb-title">CHEMISTRY</div>
+                        </div>
+                        <div class="book-label">Chemistry Part</div>
+                    </div>
+                    <div class="book-item" onclick="openBook('S2')">
+                        <div class="book-thumbnail">
+                            <div class="thumb-badge">RSK</div>
+                            <div class="thumb-title">BIOLOGY</div>
+                        </div>
+                        <div class="book-label">Biology Part</div>
+                    </div>
+                    <div class="book-item" onclick="openBook('S3')">
+                        <div class="book-thumbnail" style="background: linear-gradient(135deg, #1f2b22, #111);">
+                            <div class="thumb-badge">RSK</div>
+                            <div class="thumb-title">PHYSICS</div>
+                        </div>
+                        <div class="book-label">Physics Part</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">Papers & Question Banks</div>
+                </div>
+                <div class="book-row">
+                    <div class="book-item" onclick="openBook('Q1')">
+                        <div class="book-thumbnail" style="border-color: #555;">
+                            <div class="thumb-badge">RSK</div>
+                            <div class="thumb-title">2026<br>PYQ</div>
+                        </div>
+                        <div class="book-label">Previous Year Papers</div>
+                    </div>
+                    <div class="book-item" onclick="openBook('Q2')">
+                        <div class="book-thumbnail" style="border-color: #555;">
+                            <div class="thumb-badge">RSK</div>
+                            <div class="thumb-title">GUEST<br>PAPER</div>
+                        </div>
+                        <div class="book-label">Guest Paper 2026</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-tab active" onclick="showScreen('home-screen')">
+                    <span class="nav-icon">📚</span>
+                    <span>Library</span>
+                </div>
+                <div class="nav-tab" onclick="alert('Download section coming soon!')">
+                    <span class="nav-icon">📥</span>
+                    <span>Download</span>
+                </div>
+                <div class="nav-tab" onclick="alert('Your profile')">
+                    <span class="nav-icon">👤</span>
+                    <span>Profile</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="chapters-screen" class="screen">
+            <div class="app-header">
+                <div class="header-left">
+                    <span class="back-btn" onclick="showScreen('home-screen')">⬅️</span>
+                    <div id="chapter-screen-title" class="header-title">Chapters</div>
+                </div>
+            </div>
+            <div class="scroll-content">
+                <div class="book-info-banner">
+                    <div id="banner-cover-text" class="banner-cover">BOOK</div>
+                    <div class="banner-details">
+                        <div id="banner-title-text" class="banner-title">Book Title</div>
+                        <div id="banner-subtitle-text" class="banner-subtitle">Book Subtitle</div>
+                    </div>
+                </div>
+                <div id="dynamic-chapters" class="chapter-list">
+                    </div>
+            </div>
+        </div>
+
+        <div id="pdf-screen" class="screen">
+            <div class="app-header">
+                <div class="header-left">
+                    <span class="back-btn" onclick="showScreen('chapters-screen')">⬅️</span>
+                    <div id="pdf-screen-title" class="header-title">Reading</div>
+                </div>
+            </div>
+            <div class="pdf-viewer-container">
+                <div class="pdf-page-mock">
+                    <div id="pdf-page-title" class="pdf-chapter-title">Chapter Title</div>
+                    <div id="pdf-page-body">
+                        </div>
+                    <div class="pdf-page-num">Page 1</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-screen" class="screen">
+            <div class="app-header">
+                <div class="header-left">
+                    <span class="back-btn" onclick="showScreen('home-screen')">⬅️</span>
+                    <div class="header-title">Admin Editor Panel</div>
+                </div>
+            </div>
+            <div class="scroll-content">
+                <p style="color: #aaa; font-size: 13px; margin-bottom: 10px;">Warning! Please edit carefully using JSON format only.</p>
+                <textarea id="admin-json-box" class="admin-textarea"></textarea>
+                <button class="admin-btn" onclick="saveAdminData()">Save & Apply Changes</button>
+            </div>
+        </div>
+
+    </div>
+    <script>
+        // Splash Screen delay
+        setTimeout(() => {
+            showScreen('home-screen');
+        }, 800);
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Complete Database Structured specifically for Class 10 Board Curriculum
+        let appData = {
+            'M1': {
+                title: 'Mathematics',
+                subtitle: 'NCERT Class 10 - Full Curriculum',
+                chapters: [
+                    { num: 'Chapter 01', name: 'Real Numbers', content: 'Fundamental Theorem of Arithmetic - statements after reviewing work done earlier and after illustrating and motivating through examples. Proofs of irrationality of √2, √3, √5.' },
+                    { num: 'Chapter 02', name: 'Polynomials', content: 'Zeros of a polynomial. Relationship between zeros and coefficients of quadratic polynomials.' },
+                    { num: 'Chapter 06', name: 'Triangles', content: 'Definitions, examples, counter examples of similar triangles. Basic Proportionality Theorem (Thales Theorem) and its geometric applications.' },
+                    { num: 'Chapter 08', name: 'Introduction to Trigonometry', content: 'Trigonometric ratios of an acute angle of a right-angled triangle. Values of the trigonometric ratios of 30°, 45° and 60°. Relationships between the ratios.' }
+                ]
+            },
+            'MF': {
+                title: 'Maths Formula Book',
+                subtitle: 'Class 10 Quick Revision Sheet',
+                chapters: [
+                    { num: 'Sheet 01', name: 'All Essential Formulas', content: 'Quick look cheat sheet covering Quadratic Formula, Arithmetic Progression nth term, Trigonometric Identities, and Surface Areas formulas.', formula: 'sin²θ + cos²θ = 1 | x = [-b ± √(b² - 4ac)] / 2a' }
+                ]
+            },
+            'S1': {
+                title: 'Science - Chemistry',
+                subtitle: 'Class 10 Chemistry Modules',
+                chapters: [
+                    { num: 'Chapter 01', name: 'Chemical Reactions & Equations', content: 'Chemical equations, Balanced chemical equation, implications of a balanced chemical equation, types of chemical reactions: combination, decomposition, displacement, double displacement, precipitation, endothermic and exothermic reactions.' },
+                    { num: 'Chapter 02', name: 'Acids, Bases and Salts', content: 'Their definitions in terms of furnishing of H+ and OH- ions, General properties, examples and uses, neutralization, concept of pH scale.' },
+                    { num: 'Chapter 04', name: 'Carbon and its Compounds', content: 'Covalent bonding in carbon compounds. Versatile nature of carbon. Homologous series. Nomenclature of carbon compounds containing functional groups.', formula: 'Combustion: CH₄ + 2O₂ → CO₂ + 2H₂O + Heat' }
+                ]
+            },
+            'S2': {
+                title: 'Science - Biology',
+                subtitle: 'Class 10 Biology Modules',
+                chapters: [
+                    { num: 'Chapter 05', name: 'Life Processes', content: 'Basic concept of nutrition, respiration, transport and excretion in plants and animals.' },
+                    { num: 'Chapter 06', name: 'Control and Coordination', content: 'Tropic movements in plants; Introduction of plant hormones; Control and coordination in animals: Nervous system; Voluntary, involuntary and reflex action; Chemical coordination: animal hormones.' },
+                    { num: 'Chapter 08', name: 'Heredity and Evolution', content: 'Heredity; Mendel\'s contribution- Laws for inheritance of traits: Sex determination: brief introduction.' }
+                ]
+            },
+            'S3': {
+                title: 'Science - Physics',
+                subtitle: 'Class 10 Physics Modules',
+                chapters: [
+                    { num: 'Chapter 09', name: 'Light - Reflection & Refraction', content: 'Reflection of light by curved surfaces; Images formed by spherical mirrors, centre of curvature, principal axis, principal focus, focal length, mirror formula, magnification. Refraction; Laws of refraction, refractive index.', formula: 'Mirror Formula: 1/f = 1/v + 1/u | Lens Formula: 1/f = 1/v - 1/u' },
+                    { num: 'Chapter 10', name: 'Human Eye & Colorful World', content: 'Refraction of light through a prism, dispersion of light, scattering of light, applications in daily life (color of sun at sunrise and sunset).' },
+                    { num: 'Chapter 11', name: 'Electricity', content: 'Electric current, potential difference and electric current. Ohm\'s law; Resistance, Resistivity, Factors on which the resistance of a conductor depends. Series and Parallel combination of resistors.', formula: 'Ohm\'s Law: V = I × R' }
+                ]
+            },
+            'Q1': {
+                title: '2026 Board PYQs',
+                subtitle: 'Class 10 Past Papers Solved',
+                chapters: [
+                    { num: 'Paper 01', name: 'Science - 2026 Set Solved', content: 'Complete step-by-step verified official marking scheme answers for Class 10 Science section papers.' }
+                ]
+            },
+            'Q2': {
+                title: 'Krishna\'s Guest Papers',
+                subtitle: 'Class 10 High Probability Questions',
+                chapters: [
+                    { num: 'Guest 01', name: 'Mathematics Core Target', content: 'Curation of 30 most critical question structures frequently asked in Class 10 Board Maths Exams.' }
+                ]
+            }
+        };
+
+        let currentBookId = '';
+
+        function openBook(id) {
+            currentBookId = id;
+            const book = appData[id];
+            
+            if(!book) {
+                alert("Book data is currently unavailable in the database!");
+                return;
+            }
+
+            document.getElementById('chapter-screen-title').innerText = book.title;
+            document.getElementById('banner-title-text').innerText = book.title;
+            document.getElementById('banner-subtitle-text').innerText = book.subtitle;
+            document.getElementById('banner-cover-text').innerHTML = `10th<br><span style="font-size:9px; font-weight:normal;">${id}</span>`;
+            
+            const listContainer = document.getElementById('dynamic-chapters');
+            listContainer.innerHTML = '';
+            
+            book.chapters.forEach((ch, index) => {
+                const card = document.createElement('div');
+                card.className = 'chapter-card';
+                card.onclick = () => openChapter(index);
+                card.innerHTML = `
+                    <div class="chapter-left">
+                        <span class="chapter-num">${ch.num}</span>
+                        <span class="chapter-name">${ch.name}</span>
+                    </div>
+                    <div class="read-icon">➔</div>
+                `;
+                listContainer.appendChild(card);
+            });
+            
+            showScreen('chapters-screen');
+        }
+
+        function openChapter(index) {
+            const book = appData[currentBookId];
+            const chapter = book.chapters[index];
+            
+            document.getElementById('pdf-screen-title').innerText = chapter.num;
+            document.getElementById('pdf-page-title').innerText = chapter.name;
+            
+            let bodyHTML = `<p class="pdf-content-paragraph">${chapter.content}</p>`;
+            bodyHTML += `<p class="pdf-content-paragraph">Optimized Study Document engineered explicitly for scoring maximum marks in Class 10 Boards.</p>`;
+            
+            if (chapter.formula) {
+                bodyHTML += `
+                    <div style="font-weight:bold; margin-top:15px; color:#000;">Core Formula / Concept Box:</div>
+                    <div class="pdf-formula-box">${chapter.formula}</div>
+                `;
+            }
+            
+            document.getElementById('pdf-page-body').innerHTML = bodyHTML;
+            showScreen('pdf-screen');
+        }
+
+        // ================= ADMIN PANEL LOGIC =================
+        const SECRET_PASSWORD = "RkS"; // आप यहाँ अपना सीक्रेट पासवर्ड एडिटिंग करके बदल सकते हैं
+
+        function openAdminPanel() {
+            let passwordInput = prompt("Enter Admin Password to unlock Editor Panel:");
+            if (passwordInput === SECRET_PASSWORD) {
+                document.getElementById('admin-json-box').value = JSON.stringify(appData, null, 4);
+                showScreen('admin-screen');
+            } else {
+                alert("Incorrect password! Access denied.");
+            }
+        }
+
+        function saveAdminData() {
+            try {
+                const updatedData = JSON.parse(document.getElementById('admin-json-box').value);
+                appData = updatedData;
+                alert("Success! App database has been updated live.");
+                showScreen('home-screen');
+            } catch (e) {
+                alert("Invalid JSON format! Please double-check for missing brackets or commas.");
+            }
+        }
+    </script>
+</body>
+</html>
